@@ -63,7 +63,7 @@
 
 {{define "campaign"}}
 {{template "head" .}}
-<main class="frame campaign" id="main">
+<main class="frame campaign" id="main" {{if eq .Role "gm"}}data-gm-campaign{{end}}>
 <header class="campaign-head">
 <div>{{if ne .Role "spectator"}}<a class="back" href="/">← All campaigns</a>{{end}}<p class="eyebrow">{{.Campaign.System}} <span aria-hidden="true">/</span> {{if eq .Role "gm"}}Game Master{{else if eq .Role "player"}}Player{{else}}Spectator{{end}}</p><h1>{{.Campaign.Title}}</h1></div>
 <div class="head-links">
@@ -78,7 +78,7 @@
 {{if ne .Role "spectator"}}
 <aside class="tools" aria-label="Campaign controls">
 {{if eq .Role "gm"}}
-<section class="card"><h2>Table access</h2>
+<section class="card" data-control="access"><h2>Table access</h2>
 {{if ne .Campaign.Phase "Complete"}}<p class="muted">Share this link with players.</p><input aria-label="Player invite link" class="share" readonly value="/?invite={{.Campaign.Invite}}#join" data-absolute>{{end}}
 <form method="post" action="/campaign/{{.Campaign.ID}}/spectate" class="inline">
 <input type="hidden" name="enabled" value="{{if .Campaign.Spectating}}no{{else}}yes{{end}}">
@@ -89,33 +89,33 @@
 <a href="/campaign/{{.Campaign.ID}}/download/audit.json">Download audit log</a>
 </section>
 {{if eq .Campaign.Phase "Draft"}}
-<section class="card"><h2>Campaign draft</h2>
+<section class="card" data-control="draft-editor"><h2>Campaign draft</h2>
 <div class="inline"><a href="/template.md">Get template</a><a href="/campaign/{{.Campaign.ID}}/download/draft.md">Export draft</a></div>
 <form method="post" enctype="multipart/form-data" action="/campaign/{{.Campaign.ID}}/draft">
 <label>Markdown<textarea class="markdown" name="draft" rows="10">{{.Campaign.Draft}}</textarea></label>
 <label>Replace draft with Markdown files<input type="file" name="markdown" accept=".md,.markdown,text/markdown" multiple></label>
 <button type="submit">Save draft</button>
 </form></section>
-<section class="card"><h2>Open the adventure</h2><form action="/campaign/{{.Campaign.ID}}/start" method="post">
+<section class="card" data-control="opening"><h2>Open the adventure</h2><form action="/campaign/{{.Campaign.ID}}/start" method="post">
 <label>Opening scene<textarea name="text" required maxlength="6000" rows="3"></textarea></label><button type="submit">Start round 1</button></form></section>
 {{else}}
-<section class="card"><h2>Campaign draft</h2><a href="/campaign/{{.Campaign.ID}}/download/draft.md">Export draft</a></section>
+<section class="card" data-control="draft-export"><h2>Campaign draft</h2><a href="/campaign/{{.Campaign.ID}}/download/draft.md">Export draft</a></section>
 {{end}}
 {{if .Campaign.Triggers}}
-<details class="card"><summary>Automated events · {{len .Campaign.Triggers}}</summary>
+<details class="card" data-control="schedule"><summary>Automated events · {{len .Campaign.Triggers}}</summary>
 <ul class="schedule">{{range .Campaign.Triggers}}<li><strong>{{.Name}}</strong><span>Every {{if .EveryRounds}}{{.EveryRounds}} round{{if ne .EveryRounds 1}}s{{end}}{{else}}{{.EverySeconds}} seconds{{end}}{{if .Damage}} · {{.Damage}} HP damage to {{.Target}}{{end}}</span></li>{{end}}</ul>
 </details>
 {{end}}
 {{if eq .Campaign.Phase "Live"}}
-<section class="card"><h2>Guide the story</h2><form action="/campaign/{{.Campaign.ID}}/scene" method="post">
+<section class="card" data-control="narration"><h2>Guide the story</h2><form action="/campaign/{{.Campaign.ID}}/scene" method="post">
 <label>Scene or outcome<textarea name="text" required maxlength="6000" rows="3"></textarea></label>
 <div class="inline"><button type="submit">Post narration</button><button type="submit" class="quiet" formaction="/campaign/{{.Campaign.ID}}/round">Start next round</button></div>
 </form></section>
-<section class="card"><h2>Ollama assistant</h2><form action="/campaign/{{.Campaign.ID}}/suggest" method="post" data-wait>
+<section class="card" data-control="assistant"><h2>Ollama assistant</h2><form action="/campaign/{{.Campaign.ID}}/suggest" method="post" data-wait>
 <label>What should it help with? <small>Optional</small><textarea name="prompt" maxlength="2000" rows="2"></textarea></label>
 <button class="quiet" type="submit">Generate suggestion</button><span data-wait-status role="status"></span>
 </form></section>
-<details class="card"><summary>Finish adventure</summary><form action="/campaign/{{.Campaign.ID}}/finish" method="post"><label>Closing narration<textarea name="text" required maxlength="6000" rows="3"></textarea></label><button type="submit">Finish and compile story</button></form></details>
+<details class="card" data-control="ending"><summary>Finish adventure</summary><form action="/campaign/{{.Campaign.ID}}/finish" method="post"><label>Closing narration<textarea name="text" required maxlength="6000" rows="3"></textarea></label><button type="submit">Finish and compile story</button></form></details>
 {{end}}
 {{else if ne .Campaign.Phase "Complete"}}
 <section class="card"><h2>Your turn</h2>
@@ -125,12 +125,12 @@
 </section>
 {{end}}
 {{if ne .Campaign.Phase "Complete"}}
-<details class="card" {{if eq .Role "gm"}}data-needs-party {{if not .Party}}hidden{{end}}{{end}}><summary>{{if eq .Role "gm"}}Introduce a character{{else}}Add character flavor{{end}}</summary>
+<details class="card" data-control="introduction" {{if eq .Role "gm"}}data-needs-party {{if not .Party}}hidden{{end}}{{end}}><summary>{{if eq .Role "gm"}}Introduce a character{{else}}Add character flavor{{end}}</summary>
 <form method="post" action="/campaign/{{.Campaign.ID}}/intro">
 {{if eq .Role "gm"}}{{template "target" .}}{{end}}
 <p class="muted">The GM introduction and character flavor are published together when both are ready.</p><label>Character introduction<textarea name="text" required maxlength="6000" rows="3"></textarea></label><button type="submit">Post introduction</button></form></details>
 {{if eq .Campaign.Phase "Live"}}
-<details class="card" open><summary>Dice roller</summary><form method="post" action="/campaign/{{.Campaign.ID}}/roll">
+<details class="card" data-control="dice" open><summary>Dice roller</summary><form method="post" action="/campaign/{{.Campaign.ID}}/roll">
 <div class="fields"><label>Dice<input type="number" name="dice" value="1" min="1" max="20" required></label>
 <label>Sides<input type="number" name="sides" value="20" min="2" max="1000" required></label>
 {{if eq .Role "gm"}}<label>Modifier<input type="number" name="modifier" value="0" min="-1000" max="1000" required></label>{{end}}</div>
@@ -139,10 +139,10 @@
 <button type="submit">Roll dice</button></form></details>
 {{end}}
 {{if eq .Role "gm"}}
-<details class="card" data-needs-party {{if not .Party}}hidden{{end}}><summary>Set character stats</summary><form action="/campaign/{{.Campaign.ID}}/sheet" method="post">
+<details class="card" data-control="stats" data-needs-party {{if not .Party}}hidden{{end}}><summary>Set character stats</summary><form action="/campaign/{{.Campaign.ID}}/sheet" method="post">
 {{template "target" .}}<div class="fields"><label>Max HP<input type="number" name="max_hp" required min="1" max="10000" value="10"></label><label>Roll modifier<input type="number" name="modifier" required min="-1000" max="1000" value="0"></label></div>
 <button type="submit">Save stats</button></form></details>
-<details class="card" data-needs-party {{if not .Party}}hidden{{end}}><summary>GM override</summary><form action="/campaign/{{.Campaign.ID}}/override" method="post">
+<details class="card" data-control="override" data-needs-party {{if not .Party}}hidden{{end}}><summary>GM override</summary><form action="/campaign/{{.Campaign.ID}}/override" method="post">
 {{template "target" .}}<label>HP adjustment<input type="number" name="hp" value="0" required min="-10000" max="10000"></label><label>Item to grant<input name="item" maxlength="120"></label><button type="submit">Apply override</button></form></details>
 {{end}}
 {{end}}

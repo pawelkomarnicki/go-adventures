@@ -39,3 +39,13 @@ func parseOptionalFormInt(r *http.Request, name string, minimum, maximum int) (i
 	}
 	return parseFormInt(r, name, minimum, maximum)
 }
+
+// finishCampaignSubmission keeps the redirect for regular browser posts.
+// In-place forms refresh the campaign after receiving an empty success response.
+func finishCampaignSubmission(w http.ResponseWriter, r *http.Request, location string) {
+	if r.Header.Get("Accept") == "application/json" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	http.Redirect(w, r, location, http.StatusSeeOther)
+}

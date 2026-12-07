@@ -47,6 +47,9 @@ func TestAdventureFromDraftToRecap(t *testing.T) {
 		if fields != nil {
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		}
+		if want == http.StatusNoContent {
+			req.Header.Set("Accept", "application/json")
+		}
 		if cookie != nil {
 			req.AddCookie(cookie)
 		}
@@ -118,9 +121,10 @@ func TestAdventureFromDraftToRecap(t *testing.T) {
 	upload := httptest.NewRequest("POST", base+"/draft", &body)
 	upload.AddCookie(gm)
 	upload.Header.Set("Content-Type", writer.FormDataContentType())
+	upload.Header.Set("Accept", "application/json")
 	uploaded := httptest.NewRecorder()
 	handler.ServeHTTP(uploaded, upload)
-	if uploaded.Code != 303 {
+	if uploaded.Code != http.StatusNoContent || uploaded.Body.Len() != 0 {
 		t.Fatal(uploaded.Body.String())
 	}
 	contains(get(base+"/download/draft.md", gm, 200), draft, triggerFile)
@@ -141,10 +145,10 @@ func TestAdventureFromDraftToRecap(t *testing.T) {
 	contains(get(watch, nil, 200), "A masked traveler.", "Never without a torch.")
 	request("POST", base+"/start", player, url.Values{"text": {"Attempt to start"}}, 422)
 	start := time.Now()
-	post(base+"/start", gm, "text", "The gates open.")
+	request("POST", base+"/start", gm, url.Values{"text": {"The gates open."}}, http.StatusNoContent)
 	post(base+"/act", player, "text", "Climb the wall")
 	post(base+"/roll", gm, "dice", "1", "sides", "20", "modifier", "0", "private", "yes", "text", "Secret roll")
-	post(base+"/suggest", gm, "prompt", "A complication")
+	request("POST", base+"/suggest", gm, url.Values{"prompt": {"A complication"}}, http.StatusNoContent)
 	contents := get(base, gm, 200)
 	contains(contents, "Climb the wall", "A lantern flickers.", "Secret roll", "Resolve action", "Use, edit, or discard")
 	excludes(get(base, player, 200), "A lantern flickers.", "Secret roll")
@@ -160,11 +164,22 @@ func TestAdventureFromDraftToRecap(t *testing.T) {
 	}
 	post(base+"/publish", gm, "reference", suggestionID, "text", "A blue lantern flickers.")
 	post(base+"/resolve", gm, "reference", actionID, "text", "Ash reaches the parapet.", "target", "wanderer", "dice", "2", "sides", "6", "hp", "-1")
-	request("POST", base+"/resolve", gm, url.Values{"text": {"Duplicate"}, "reference": {actionID}}, 422)
+	duplicate := httptest.NewRequest("POST", base+"/resolve", strings.NewReader(url.Values{
+		"text": {"Duplicate"}, "reference": {actionID},
+	}.Encode()))
+	duplicate.AddCookie(gm)
+	duplicate.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	duplicate.Header.Set("Accept", "application/json")
+	rejected := httptest.NewRecorder()
+	handler.ServeHTTP(rejected, duplicate)
+	if rejected.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("Expected form error, got %d", rejected.Code)
+	}
+	contains(rejected.Body.String(), "choose an unresolved player action")
 	post(base+"/override", gm, "target", "wanderer", "hp", "0", "item", "Silver key")
 	contains(get(base, player, 200), "15 / 16 HP", "Silver key", "&#43;3", "Ash reaches the parapet.")
 	excludes(get(base, another, 200), "Silver key", "15 / 16 HP", "Secret roll", "A lantern flickers.")
-	post(base+"/round", gm, "text", "The watch changes.")
+	request("POST", base+"/round", gm, url.Values{"text": {"The watch changes."}}, http.StatusNoContent)
 	ticks := make(chan time.Time, 1)
 	ticks <- start.Add(11 * time.Second)
 	close(ticks)

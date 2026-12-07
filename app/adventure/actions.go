@@ -63,7 +63,7 @@ func (a *Application) handleCampaignAction(w http.ResponseWriter, r *http.Reques
 		writeFormError(w, err)
 		return
 	}
-	http.Redirect(w, r, location, http.StatusSeeOther)
+	finishCampaignSubmission(w, r, location)
 }
 
 func requiredActionText(r *http.Request) (string, error) {

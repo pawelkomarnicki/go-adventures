@@ -132,3 +132,6 @@ details form { margin-top: .65rem; }
 
 .schedule li + li { margin-top: .5rem; }
 .schedule span { display: block; color: var(--muted); font-size: .9rem; }
+.form-status, [data-wait-status] { color: var(--muted); font-size: .9rem; }
+.form-status:empty, [data-wait-status]:empty { display: none; }
+.form-status.form-error, [data-wait-status].form-error { color: #ffd2be; }

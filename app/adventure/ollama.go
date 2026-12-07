@@ -38,7 +38,7 @@ func (a *Application) requestOllamaSuggestion(w http.ResponseWriter, r *http.Req
 		writeFormError(w, errors.New("invalid Ollama endpoint"))
 		return
 	}
-	req.Header.Set("Content-Type", "Application/json")
+	req.Header.Set("Content-Type", "application/json")
 	response, err := a.ollamaClient.Do(req)
 	if err != nil {
 		writeFormError(w, errors.New("could not reach Ollama, check that it is running and the model is installed"))
@@ -66,5 +66,5 @@ func (a *Application) requestOllamaSuggestion(w http.ResponseWriter, r *http.Req
 		writeFormError(w, err)
 		return
 	}
-	http.Redirect(w, r, "/campaign/"+v.Campaign.ID, http.StatusSeeOther)
+	finishCampaignSubmission(w, r, "/campaign/"+v.Campaign.ID)
 }
