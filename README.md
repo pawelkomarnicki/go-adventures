@@ -17,7 +17,7 @@ Go Adventures is a web platform for asynchronous RPG games played via the browse
 
 These informations are used then by the platform's LLM to assist the GM in creating a fast paced, almost real time game session where monsters, NPCs, and events happen on their own with or without the PCs interaction (but it is assumed PCs will want to do that). It doesn't have to be a single file, it can be split into multiple reusable Markdown documents.
 
-The platform should visually show the dice rolls, and log everything as the game progresses. Each player (GM and PCs) should have their own unique view showing the game from their unique perspective. There should be also a "spectator view" showing the game progress as a read-only story recap playing out in real time.
+The platform displays dice rolls and logs events as the game progresses. The GM and PCs have their own views showing the game from their perspectives. A "spectator view" shows the public game progress as a read-only story recap playing out in real time.
 
 ## Game loop
 
@@ -31,25 +31,25 @@ Monster compendium, Encounters, and Events contain triggers and frequency of act
 
 ## LLM assist
 
-GM should have an option to use built-in local LLM (ollama qwen2.5:1.5b) to get a suggestion based on the story so far or processing the input from the PCs.
+The GM can use a local LLM (Ollama qwen2.5:1.5b) to get a suggestion based on the story so far or input from the PCs.
 
-GM can take the input as-is, edit it and use it modified, or can completely ignore it. The platform should support all three options.
+GM can take the input as-is, edit it and use it modified, or can completely ignore it. The platform supports all three options.
 
 ## Platform data model considerations
 
-There should be accounts and session management for all players (GM and PCs), storage and export for the campaign draft (Markdown files), campaign draft template to fill out somewhere outside of the system and upload it, and views for every user of the platform (GM, PCs, spectator). Spectator view does not require a password or account, but it might be disabled by the GM. GM can create multiple campaigns, each one is unique.
+The platform provides accounts and session management for all players (GM and PCs), Markdown storage and export for the campaign draft, a downloadable draft template that can be filled out offline and uploaded, and views for the GM, PCs, and spectators. Spectator view does not require a password or account, but it might be disabled by the GM. GM can create multiple campaigns, each one is unique.
 
-Each roll, decision, and trigger should have an object in the database to be auditable and reproducible.
+Each roll, decision, and trigger execution is recorded in the database for auditing. The recorded dice results and modifier can be used to reproduce a roll total.
 
-At the end of the session, the outpout should be a ready-to-read story of the adventure that can be shared as something to read.
+At the end of the session, the platform produces a ready-to-read story of the adventure that can be shared.
 
-Use Go-Lang, make the Kamal-like deployment script that will work on Hetzner CX23-like instance, it should require absolutely minimal technical knowledge to be launched.
+The platform is written in Go and includes a Kamal-like deployment script designed for a Hetzner CX23-class instance. The script handles the build, upload, and setup.
 
 Please refactor the app into the /app folder and make sure it's very readable and uses clear method names etc., comes with internal documentation in the comments and passes linter: golangci-lint
 
 ## UX considerations
 
-The platform should work on a desktop and mobile devices (with HTML notifications for new events), in an asynchronous way using go channels. Make it responsive, clean to use but use a theme that feels adventure-like.
+The platform works on desktop and mobile devices, with browser notifications for new events and asynchronous updates using Go channels. It has a responsive interface with an adventure theme.
 
 ## Run locally
 
