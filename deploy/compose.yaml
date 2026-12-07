@@ -1,0 +1,49 @@
+services:
+  app:
+    image: go-adventures:${RELEASE:?}
+    restart: unless-stopped
+    environment:
+      ADDR: 0.0.0.0:8080
+      DATA_FILE: /data/adventures.json
+      SECURE_COOKIE: "true"
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - /opt/go-adventures/data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["assistant"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  caddy-data:
+  caddy-config:
+  ollama-models:
